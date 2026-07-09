@@ -2,41 +2,30 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Github, Layers, ArrowUpRight } from "lucide-react";
+import { Github, Layers, ArrowUpRight, Lock } from "lucide-react";
 
 interface ProjectItem {
   title: string;
   category: "Go" | "Node.js" | "ML" | "DevOps" | "All";
   description: string;
   tech: string[];
-  githubUrl: string;
+  githubUrl?: string;
   liveUrl?: string;
-  stats: string; // Big primary metric like "70% Latency Cut" or "1.2ms Avg Latency"
-  metricLabel: string; // Label for the metric like "Latency Optimization" or "Response Time"
+  repoType: "public" | "private-company";
 }
 
 export default function Projects() {
   const [filter, setFilter] = useState<"All" | "Go" | "Node.js" | "ML" | "DevOps">("All");
 
   const projects: ProjectItem[] = [
-    {
-      title: "PRD Generator V1",
-      category: "Node.js",
-      description: "An automated platform that transforms raw product ideas into comprehensive, structured Product Requirement Documents (PRDs) using Gemini AI integration, backed by a PostgreSQL database.",
-      tech: ["Node.js", "Express.js", "PostgreSQL", "Gemini API"],
-      githubUrl: "https://github.com/muhhylmi/prd-generator-be",
-      liveUrl: "https://prd-generator.kemitbelajar.my.id/",
-      stats: "Instant",
-      metricLabel: "PRD Document Generation"
-    },
+
     {
       title: "AI Chat Streamer API (Hono & SSE)",
       category: "Node.js",
       description: "Designed a real-time AI API integration engine that streams structured response chunks to clients, reducing time-to-first-token latency by 70%. Implemented with Hono and Server-Sent Events.",
       tech: ["Node.js (Hono)", "Server-Sent Events", "TypeScript", "AI API Integration"],
       githubUrl: "https://github.com",
-      stats: "70% Cut",
-      metricLabel: "Time-to-First-Token Latency"
+      repoType: "private-company"
     },
     {
       title: "Go Logistics Microservices (Fiber & gRPC)",
@@ -44,35 +33,56 @@ export default function Projects() {
       description: "Engineered microservices for a nationwide logistics application. Utilized gRPC for ultra-fast internal RPC communication and Go Fiber for external REST endpoints, managing high-throughput loads.",
       tech: ["Go (Fiber)", "gRPC", "PostgreSQL", "Docker", "Kubernetes"],
       githubUrl: "https://github.com",
-      stats: "1.2ms",
-      metricLabel: "Average Internal Latency"
+      repoType: "private-company"
     },
     {
       title: "Real-time Messaging Hub (RabbitMQ & WebSockets)",
       category: "DevOps",
-      description: "Created a message distribution engine managing 5,000+ active socket connections. Integrates RabbitMQ queues with Socket.io server to forward live notifications to frontend dashboards.",
-      tech: ["Node.js", "Express", "RabbitMQ", "WebSockets", "Redis Cache"],
+      description: "Created a message distribution engine. Integrates RabbitMQ queues with Socket.io server to forward live notifications to frontend dashboards.",
+      tech: ["Node.js", "Express", "RabbitMQ", "WebSockets"],
       githubUrl: "https://github.com",
-      stats: "5k+",
-      metricLabel: "Concurrent WebSocket Connections"
+      repoType: "private-company"
     },
     {
       title: "ERP Document Management System Core",
       category: "Node.js",
       description: "Built the REST API and relational database schema for an enterprise ERP, CRM, and Document Management System (DMS). Includes robust access controls and revision history logging.",
       tech: ["Node.js (NestJS)", "Laravel", "MySQL", "Elasticsearch"],
-      githubUrl: "https://github.com",
-      stats: "150+",
-      metricLabel: "Production API Endpoints"
+      repoType: "private-company"
     },
     {
-      title: "Containerized Microservices Cluster Config",
-      category: "DevOps",
-      description: "Configured Kubernetes orchestrations with Docker containers, ELK stack monitoring, and GitHub CI/CD pipelines to ensure continuous delivery with automated vulnerability checks.",
-      tech: ["Docker", "Kubernetes", "ELK Stack", "GitHub Actions", "AWS"],
-      githubUrl: "https://github.com",
-      stats: "99.99%",
-      metricLabel: "Cluster Infrastructure Uptime"
+      title: "PRD Generator V1",
+      category: "Node.js",
+      description: "An automated platform that transforms raw product ideas into comprehensive, structured Product Requirement Documents (PRDs) using Gemini AI integration, backed by a PostgreSQL database.",
+      tech: ["Node.js", "Express.js", "PostgreSQL", "Gemini API"],
+      githubUrl: "https://github.com/muhhylmi/prd-generator-be",
+      repoType: "public",
+      liveUrl: "http://prd-generator.kemitbelajar.my.id/"
+    },
+    {
+      title: "Nephroid (RAG for renal failure)",
+      category: "ML",
+      description: "Developed a Retrieval-Augmented Generation (RAG) assistant designed to help retrieve clinical and patient data regarding renal failure, enhancing research efficiency.",
+      tech: ["Golang", "Qdrant", "Gemini API", "Huggingface API", "Docker"],
+      githubUrl: "https://github.com/muhhylmi/nephroid-backend",
+      repoType: "public",
+      liveUrl: "http://nephroid.kemitbelajar.my.id/"
+    },
+    {
+      title: "Analyse My CV",
+      category: "ML",
+      description: "AI-powered curriculum vitae analyzer that parses PDF resumes, extracts key skills, and scores candidates against job description specifications.",
+      tech: ["Node.js", "Gemini API", "PDF.js", "React"],
+      githubUrl: "https://github.com/muhhylmi/analyse-my-cv",
+      repoType: "public"
+    },
+    {
+      title: "Detection of Potato Leaf Disease (with multiclass svm)",
+      category: "ML",
+      description: "Designed and trained a machine learning model to classify potato leaf diseases using a Multi-Class Support Vector Machine (SVM) based on texture, color, and shape features.",
+      tech: ["Python", "OpenCV", "Scikit-Learn", "SVM"],
+      githubUrl: "https://github.com/muhhylmi/potato-leaf-disease-detection",
+      repoType: "public"
     }
   ];
 
@@ -106,11 +116,10 @@ export default function Projects() {
               key={cat}
               onClick={() => setFilter(cat)}
               suppressHydrationWarning
-              className={`rounded-full px-4 py-2 font-bold transition-all duration-300 cursor-pointer active:scale-95 border ${
-                filter === cat
-                  ? "bg-brand text-brand-foreground shadow-raised border-brand/20"
-                  : "border-border bg-card/45 backdrop-blur-sm text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
+              className={`rounded-full px-4 py-2 font-bold transition-all duration-300 cursor-pointer active:scale-95 border ${filter === cat
+                ? "bg-brand text-brand-foreground shadow-raised border-brand/20"
+                : "border-border bg-card/45 backdrop-blur-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
             >
               {cat}
             </button>
@@ -136,16 +145,6 @@ export default function Projects() {
                     <div className="absolute top-0 right-0 -z-10 h-24 w-24 bg-gradient-to-bl from-brand/5 to-transparent rounded-bl-3xl transition-transform group-hover:scale-110"></div>
 
                     <div>
-                      {/* Large Prominent Metric - PostHog style */}
-                      <div className="mb-6">
-                        <div className="text-4xl font-extrabold text-brand font-mono leading-none tracking-tight">
-                          {project.stats}
-                        </div>
-                        <div className="text-[9px] font-mono font-bold text-muted-foreground uppercase mt-1.5 tracking-wider">
-                          {project.metricLabel}
-                        </div>
-                      </div>
-
                       {/* Category Pill */}
                       <div className="flex justify-between items-center mb-4">
                         <span className="inline-flex items-center gap-1 rounded-xl bg-brand/10 px-3 py-1 text-xs font-mono font-bold text-brand border border-brand/15">
@@ -180,15 +179,22 @@ export default function Projects() {
 
                       {/* External Links */}
                       <div className="flex items-center justify-between pt-4 border-t border-border">
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-muted-foreground hover:text-brand transition-colors cursor-pointer"
-                        >
-                          <Github className="h-4 w-4 text-brand" />
-                          Source Code
-                        </a>
+                        {project.repoType === "private-company" ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-muted-foreground">
+                            <Lock className="h-4 w-4 text-muted-foreground/60" />
+                            Private Repository
+                          </span>
+                        ) : (
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-muted-foreground hover:text-brand transition-colors cursor-pointer"
+                          >
+                            <Github className="h-4 w-4 text-brand" />
+                            Source Code
+                          </a>
+                        )}
                         {project.liveUrl && (
                           <a
                             href={project.liveUrl}
