@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Calendar, Clock, ArrowRight, BookOpen } from "lucide-react";
 
@@ -13,14 +14,14 @@ interface BlogPost {
 }
 
 export default function Blog() {
-  const posts: BlogPost[] = [
+  const [posts, setPosts] = useState<BlogPost[]>([
     {
       title: "Building Scalable Real-Time Systems with RabbitMQ and WebSockets",
       summary: "A deep dive into integrating RabbitMQ broker message queues with WebSocket servers to handle load spikes and achieve stable real-time updates at scale.",
       category: "Architecture",
       date: "May 15, 2026",
       readTime: "6 min read",
-      link: "https://dev.to"
+      link: "https://blog.kemitbelajar.my.id"
     },
     {
       title: "Why We Migrated from REST to gRPC for Internal Microservices",
@@ -28,7 +29,7 @@ export default function Blog() {
       category: "Go & Microservices",
       date: "Apr 28, 2026",
       readTime: "8 min read",
-      link: "https://dev.to"
+      link: "https://blog.kemitbelajar.my.id"
     },
     {
       title: "A Practical Guide to AI Streaming Outputs with Hono and Node.js",
@@ -36,9 +37,68 @@ export default function Blog() {
       category: "Node.js",
       date: "Mar 12, 2026",
       readTime: "5 min read",
-      link: "https://dev.to"
+      link: "https://blog.kemitbelajar.my.id"
     }
-  ];
+  ]);
+  const [hasMore, setHasMore] = useState(false);
+
+  interface PostResponse {
+    id: string;
+    title: string;
+    summary: string;
+    category: string;
+    categories: string[];
+    content: string;
+    status: string;
+    publishedAt: string;
+  }
+
+  useEffect(() => {
+    fetch("https://api-blog.kemitbelajar.my.id/api/posts")
+      .then((res) => res.json())
+      .then((body) => {
+        if (body.status === "success" && Array.isArray(body.data)) {
+          const published = body.data.filter((p: PostResponse) => p.status === "published");
+          
+          const sorted = published.sort((a: PostResponse, b: PostResponse) => {
+            const dateA = new Date(a.publishedAt || "").getTime();
+            const dateB = new Date(b.publishedAt || "").getTime();
+            return dateB - dateA;
+          });
+
+          const mapped: BlogPost[] = sorted.map((p: PostResponse) => {
+            // Calculate read time
+            const words = (p.content || "").trim().split(/\s+/).length;
+            const minutes = Math.max(1, Math.ceil(words / 200));
+
+            // Format date
+            const dateObj = new Date(p.publishedAt);
+            const dateStr = isNaN(dateObj.getTime())
+              ? "Recently"
+              : dateObj.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                });
+
+            return {
+              title: p.title,
+              summary: p.summary || "",
+              category: p.categories?.[0] || p.category || "General",
+              date: dateStr,
+              readTime: `${minutes} min read`,
+              link: `https://blog.kemitbelajar.my.id/posts/${p.id}`,
+            };
+          });
+
+          setPosts(mapped.slice(0, 3));
+          setHasMore(mapped.length > 3);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch blog posts:", err);
+      });
+  }, []);
 
   return (
     <section id="blog" className="py-24 bg-background relative overflow-hidden border-b border-border">
@@ -116,6 +176,21 @@ export default function Blog() {
             </motion.article>
           ))}
         </div>
+
+        {/* Go to Blog button */}
+        {hasMore && (
+          <div className="flex justify-center mt-16">
+            <a
+              href="https://blog.kemitbelajar.my.id"
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex items-center gap-2 rounded-xl border border-brand/20 bg-brand/5 hover:bg-brand/10 px-6 py-3 font-mono font-bold text-brand transition-all cursor-pointer hover:shadow-sm"
+            >
+              <span>Visit Blog for More Articles</span>
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );
